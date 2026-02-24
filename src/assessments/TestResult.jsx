@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
 function TestResult() {
   const [results, setResults] = useState([]);
@@ -6,15 +7,24 @@ function TestResult() {
   useEffect(() => {
     const loggedUser = localStorage.getItem("loggedInUser");
 
-    const attempts = JSON.parse(localStorage.getItem("attempts")) || [];
+    if (!loggedUser) return;
 
-    const myResults = attempts.filter((a) => a.user === loggedUser);
+    const attempts =
+      JSON.parse(localStorage.getItem("attempts")) || [];
+
+    const myResults = attempts
+      .filter((a) => a.user === loggedUser)
+      .reverse();
 
     setResults(myResults);
   }, []);
 
   return (
-    <div>
+    <motion.div
+      initial={{ opacity: 0, y: 25 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+    >
       <h2 className="form-title">My Test Results</h2>
 
       {results.length === 0 ? (
@@ -26,14 +36,15 @@ function TestResult() {
           style={{
             width: "100%",
             background: "#f8f9ff",
-            borderRadius: "8px",
-            marginTop: "10px"
+            borderRadius: "10px",
+            marginTop: "15px",
+            overflow: "hidden"
           }}
         >
           <thead style={{ background: "#d8e7ff" }}>
             <tr>
               <th>Test Type</th>
-              <th>Your Score</th>
+              <th>Score</th>
               <th>Date</th>
             </tr>
           </thead>
@@ -49,7 +60,7 @@ function TestResult() {
           </tbody>
         </table>
       )}
-    </div>
+    </motion.div>
   );
 }
 

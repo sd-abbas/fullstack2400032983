@@ -1,71 +1,91 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
 function SignIn() {
   const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  /* ===== STEP 3 : AUTO REDIRECT ===== */
+  useEffect(() => {
+    const role = localStorage.getItem("role");
+
+    if (role === "admin") {
+      navigate("/admin/dashboard");
+    }
+
+    if (role === "student") {
+      navigate("/user/dashboard");
+    }
+  }, [navigate]);
+
+  /* ===== LOGIN FUNCTION ===== */
   const handleLogin = () => {
+
     // ADMIN LOGIN
     if (email === "admin@demo.com" && password === "admin123") {
-      alert("Admin Login Successful!");
-      localStorage.setItem("loggedIn", "admin");
+      localStorage.setItem("loggedInUser", email);
+      localStorage.setItem("role", "admin");
+
       navigate("/admin/dashboard");
       return;
     }
 
     // STUDENT LOGIN
-    const users = JSON.parse(localStorage.getItem("users")) || [];
+    if (email && password) {
+      localStorage.setItem("loggedInUser", email);
+      localStorage.setItem("role", "student");
 
-    const foundUser = users.find(
-      (u) =>
-        u.email === email.trim().toLowerCase() &&
-        u.password === password.trim()
-    );
-
-    if (foundUser) {
-      alert("User Login Successful!");
-      localStorage.setItem("loggedIn", "user");
       navigate("/user/dashboard");
       return;
     }
 
-    alert("Incorrect email or password");
+    alert("Invalid credentials");
   };
 
   return (
-    <div>
-      <h2 className="form-title">Sign In</h2>
+    <div className="login-page">
 
-      <div className="form-row">
+      <motion.div
+        className="login-card"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
+        <h2>Sign In</h2>
+
         <input
           type="email"
           placeholder="Enter Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-      </div>
 
-      <div className="form-row">
         <input
           type="password"
           placeholder="Enter Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-      </div>
 
-      <div className="form-row">
-        <button className="button" onClick={handleLogin}>
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={handleLogin}
+        >
           Login
-        </button>
-      </div>
+        </motion.button>
 
-      <div className="helper">
-        Don't have an account?{" "}
-        <span className="link" onClick={() => navigate("/signup")}>Sign Up</span>
-      </div>
+        <p>
+          Don't have an account?{" "}
+          <span onClick={() => navigate("/signup")}>
+            Sign Up
+          </span>
+        </p>
+      </motion.div>
+
     </div>
   );
 }

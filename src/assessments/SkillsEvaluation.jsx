@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 
 function SkillsEvaluation() {
   const navigate = useNavigate();
-  const [score, setScore] = useState(0);
 
   const questions = [
     { q: "I can solve technical or logical problems easily.", weight: 2 },
@@ -18,15 +17,35 @@ function SkillsEvaluation() {
     { q: "I can analyze information to make decisions.", weight: 2 }
   ];
 
+  // store answers per question
+  const [answers, setAnswers] = useState(Array(questions.length).fill(0));
+
+  const handleChange = (index, value) => {
+    const updated = [...answers];
+    updated[index] = Number(value);
+    setAnswers(updated);
+  };
+
   const handleSubmit = () => {
     const loggedUser = localStorage.getItem("loggedInUser");
+
+    if (!loggedUser) {
+      alert("User not logged in!");
+      return;
+    }
+
+    // calculate final score correctly
+    const totalScore = answers.reduce(
+      (total, ans, i) => total + ans * questions[i].weight,
+      0
+    );
 
     let attempts = JSON.parse(localStorage.getItem("attempts")) || [];
 
     attempts.push({
       user: loggedUser,
       testType: "Skills Evaluation",
-      score,
+      score: totalScore,
       date: new Date().toISOString()
     });
 
@@ -43,11 +62,8 @@ function SkillsEvaluation() {
       {questions.map((item, index) => (
         <div key={index} className="form-row">
           <p>{item.q}</p>
-          <select
-            onChange={(e) =>
-              setScore((prev) => prev + Number(e.target.value) * item.weight)
-            }
-          >
+
+          <select onChange={(e) => handleChange(index, e.target.value)}>
             <option value="0">Select</option>
             <option value="1">Strongly Disagree</option>
             <option value="2">Disagree</option>
